@@ -6,11 +6,11 @@
 
 - The `scopeOf` type now includes `false`. TypeScript code that calls a kind's `scopeOf` itself must check that it's a function first.
 - Patterns with the g or y flag match the same on every scan, and a frozen pattern works. A y pattern still has to match from the first character. A pattern must be a plain `RegExp`.
-- The README says that requests arriving together can let a few past `perMinute`.
+- The README says that requests arriving together can let some past `perMinute`.
 - Return the site's id itself from `scopeOf`, never `String()` of a document.
 - More server tests (`docs/test-audit.md`).
 
-Tested: 70 tests (40 server on in-memory MongoDB, 30 components and pages in jsdom). Not tested: a real camera, a real browser, a real site.
+Tested: 71 tests (41 server on in-memory MongoDB, 30 components and pages in jsdom). Not tested: a real camera, a real browser, a real site.
 
 Also in this release:
 

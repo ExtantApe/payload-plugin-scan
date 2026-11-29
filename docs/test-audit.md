@@ -4,7 +4,7 @@ Kept by this repo's maintainers: after each feature or fix, and at least every 1
 
 ## 2026-11-28: 0.1.1, stricter checks (written 2026-11-26)
 
-70 tests now: 40 server, 30 component and page. Passed twice on 2026-11-28.
+71 tests now: 41 server, 30 component and page. Passed four times on 2026-11-28.
 
 | Promise | Test |
 | --- | --- |
@@ -16,8 +16,12 @@ Kept by this repo's maintainers: after each feature or fix, and at least every 1
 | A non-function `scopeOf` stops start-up; `false` and leaving it out are accepted | `what the security read found > refuses to start with a scopeOf…` |
 | A steady flood adds no rows past the limit | `what the security read found > doesn’t grow the attempts table…` |
 | An odd code in the URL answers without an error; unknown kinds are labeled unknown | `what the security read found > answers an odd code…` |
+| One at a time, exactly the limit gets through and the next is refused | `the rate limit and what it stores > lets exactly the limit through…` |
+| A burst at the same moment is still limited, with a margin of 5 | `the rate limit and what it stores > still limits a burst…` |
 
-Gaps skipped: a burst of truly simultaneous lookups (requests arriving together can pass the limit by a few, documented in the README). Staff telling a throwing `scopeOf` apart from a missing code is a known limit, staff-only. Loose `users` and `onRefusal` options are not yet checked at start-up; noted for the next pass.
+Correction to the 2026-11-26 entry: a burst can be let past the limit. Requests arriving together can pass it by some, so the burst test (`lets no more than the limit through…` in that entry) is now `still limits a burst…`.
+
+Gaps skipped: a burst of truly simultaneous lookups (requests arriving together can pass the limit by some, documented in the README). Staff telling a throwing `scopeOf` apart from a missing code is a known limit, staff-only. Loose `users` and `onRefusal` options are not yet checked at start-up; noted for the next pass.
 
 ## 2026-11-26: sweep after 0.1.0
 
@@ -26,7 +30,7 @@ Scope: every promise in the README and `docs/decisions.md`, mapped to the test t
 - **Promises**
   - Answers: the table of who gets what (signed out, signed in, staff of the code's site, staff of another site).
   - No probing: one answer for unknown, forbidden and malformed codes; a signed-out scan looks nothing up; a malformed code never reaches the provider.
-  - Rate limit: 30 a minute per signed-in person, the quiet answer over it for staff too, hashed keys only, no table growth under a flood. Requests arriving together can let a few past.
+  - Rate limit: 30 a minute per signed-in person, the quiet answer over it for staff too, hashed keys only, no table growth under a flood, a burst never let through.
   - Fails closed: a provider that fails, or a lookup that can't be checked, answers quietly.
   - Never sends anyone off the site.
   - Nothing is logged with the code next to a person; `onRefusal` gets the kind and the outcome only.

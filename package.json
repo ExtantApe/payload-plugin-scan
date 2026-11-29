@@ -1,6 +1,6 @@
 {
   "name": "@extantape/payload-plugin-scan",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scan for Payload: read barcodes and QR codes with a phone camera or a USB scanner, and answer scan links by who is signed in, without letting codes be probed.",
   "homepage": "https://github.com/ExtantApe/payload-plugin-scan#readme",
   "bugs": {

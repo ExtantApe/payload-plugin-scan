@@ -59,10 +59,14 @@ A plugin can't add Next routes, so your site keeps thin routes (`/k/[code]`) tha
 
 **On its own:** Scan needs only Payload. Your site passes its own link kinds in `kinds` and keeps a thin Next route for each, and the client scanner (`./client`) needs no server part.
 
+**Needs:** Payload `^3.80.0` as a peer dependency, with React `^19.0.0` optional. No other EXTANT APE plugin is required.
+
 **Works with:**
 - **Sample Kits:** with `adapters.scan` on, Sample Kits registers the `k` (kit) and `b` (shipping box) kinds at `config.custom.scanKinds`.
 - **Wizards:** a flow's code step can show `<CameraScanButton>`, for example to find a kit. Wizards doesn't import Scan; your site renders the step.
 - **Kitting** (designed, not built): Kitting's packing station plans to take `<CameraScanButton>` as an optional camera adapter, by import-map path.
+
+**Color Theory:** no direct link. The camera scanner and its pages bring no colors of their own and take your site's CSS, so a site styled with Color Theory's `--palette-*` tokens styles them too.
 
 **Family:** Scan sits in the Fulfillment family, with Kitting, Restock, Sample Kits, Shipping, Labels, Wizards, Custody and Sequences, though the families are a working draft and Fulfillment is due to be split into different groups.
 

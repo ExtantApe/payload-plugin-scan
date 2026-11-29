@@ -1,10 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
-- Test audit after 0.1.0 (`docs/test-audit.md`): 20 server tests added for access through the endpoint with real sign-in, odd input, the checks that fail closed, and what the rate limit stores. No change to the plugin's code. Tested: 64 tests (34 server on in-memory MongoDB, 30 components and pages in jsdom), and each new test was seen to fail under a one-line change to the source. Not tested: a real camera, a real browser, a real site.
+**This is a security release. Upgrade to 0.1.1.** If a kind has `scopeOf`, return the site's id for the code, and `null` when there's no such code. The id must be a string with at least one non-space character, or a whole number of 1 or more. Any other answer now counts as no site, a site document such as `{ id }` or an ObjectId included, so read with `depth: 0` or return `site.id` as a string or number. Set `scopeOf` to a function or `false`, or leave it out. Anything else stops start-up.
 
-## 0.1.0 (unreleased)
+- The `scopeOf` type now includes `false`. TypeScript code that calls a kind's `scopeOf` itself must check that it's a function first.
+- Patterns with the g or y flag match the same on every scan, and a frozen pattern works.
+- The README says that many lookups at the same instant can store a few more attempt rows than the limit.
+- More server tests (`docs/test-audit.md`).
+
+Tested: 69 tests (39 server on in-memory MongoDB, 30 components and pages in jsdom). Not tested: a real camera, a real browser, a real site.
+
+Also in this release:
+
+- Earlier test audit, after 0.1.0 (`docs/test-audit.md`): 20 server tests added for access through the endpoint with real sign-in, odd input, the checks that fail closed, and what the rate limit stores. No change to the plugin's code. Tested: 64 tests (34 server on in-memory MongoDB, 30 components and pages in jsdom), and each new test was seen to fail under a one-line change to the source. Not tested: a real camera, a real browser, a real site.
+
+## 0.1.0
 
 First version, from design 0001 after review: scan-link answers by who is signed in with no probing, rate limits, a JSON endpoint, kinds from other plugins, the sign-in page that keeps the link's fragment, and the client Scanner, CameraScanButton and useScanner with typed and USB entry, repeat suppression, an in-memory offline queue and accessible announcements.
 

@@ -178,6 +178,22 @@ describe('what the security read found', () => {
     }
   })
 
+  it('keeps the y flag’s anchor: a prefixed code is refused before the provider is asked', async () => {
+    for (const flags of ['y', 'gy']) {
+      const asked: string[] = []
+      const k: ScanKind = { ...kitKind, pattern: new RegExp('\\d{12}', flags), scopeOf: async ({ code }) => (asked.push(code), 'A'), resolve: async ({ code }) => (asked.push(code), { to: `/kits/${code}` }) }
+      const p = await getPayload({ key: `anchor-${flags}`, config: await buildConfig({ secret: 's', telemetry: false, typescript: { autoGenerate: false }, db: mongooseAdapter({ url: mongo.getUri(`scan-anchor-${flags}`), ensureIndexes: true }), collections: [{ slug: 'users', auth: true, fields: [] }], plugins: [scanPlugin({ kinds: { k } })] }) } as never)
+      try {
+        const req = { user: person({ staffOf: ['A'] }) as never, payload: p }
+        expect(await resolveScan(p, { kind: 'k', code: 'x100000000001', req }), flags).toEqual({ outcome: 'notFound' })
+        expect(asked, flags).toEqual([])
+        expect(await resolveScan(p, { kind: 'k', code: '100000000001', req }), flags).toEqual({ outcome: 'to', to: '/kits/100000000001' })
+      } finally {
+        await p.destroy()
+      }
+    }
+  })
+
   it('counts only a non-empty string or a whole number of 1 or more as a site', async () => {
     // Answers outside the documented shape count as no site.
     for (const [i, odd] of (['', '  ', 0, -1, 1.5, Number.NaN, false, ['B'], { id: 'B' }] as unknown[]).entries()) {

@@ -38,7 +38,7 @@ export function kindsOf(payload: Payload): Record<string, ScanKind> {
   return all
 }
 
-/** Records this lookup, then counts the minute including it: under a race, some are refused, never too many let in. */
+/** Records this lookup, then counts the minute including it. Requests arriving together can let a few past the limit. */
 async function allowed(payload: Payload, key: string): Promise<boolean> {
   const o = configOf(payload)
   const keyHash = createHash('sha256').update(`${payload.secret}|scan|${key}`).digest('hex')
@@ -98,9 +98,9 @@ export async function resolveScan(payload: Payload, args: { kind: string; code: 
     if (!(await allowed(payload, key))) return refuse(quiet)
     const kind = Object.hasOwn(kindsOf(payload), args.kind) ? kindsOf(payload)[args.kind]! : null
     const code = typeof args.code === 'string' ? args.code.trim() : ''
-    // A /g or /y pattern remembers where it last matched, so test a fresh copy without those flags. The host's
-    // pattern is never written to, which also keeps a frozen pattern working.
-    const matches = (re: RegExp, text: string) => (/[gy]/.test(re.flags) ? new RegExp(re.source, re.flags.replace(/[gy]/g, '')) : re).test(text)
+    // A /g or /y pattern remembers where it last matched, so test a fresh copy, which starts at 0. Only g is dropped:
+    // y still holds the match to the start of the code. The host's pattern is never written to, so a frozen one works.
+    const matches = (re: RegExp, text: string) => (/[gy]/.test(re.flags) ? new RegExp(re.source, re.flags.replace('g', '')) : re).test(text)
     const isStaff = async (scope: ID | null) => {
       try {
         return kind ? (await kind.isStaff({ user: user!, scope, req: args.req, payload })) === true : false
@@ -110,10 +110,12 @@ export async function resolveScan(payload: Payload, args: { kind: string; code: 
     }
     // Malformed codes and unknown kinds get the same answer as codes that don't exist.
     if (!kind || code.length > 200 || !matches(kind.pattern, code)) return refuse((await isStaff(null)) ? { outcome: 'notFound' } : quiet)
-    const scope = kind.scopeOf ? siteOf(await kind.scopeOf({ code, req: args.req, payload })) : null
+    // Read once, so the call and the staff decision see the same value.
+    const scopeOf = kind.scopeOf
+    const scope = scopeOf ? siteOf(await scopeOf.call(kind, { code, req: args.req, payload })) : null
     // The same calls whether or not the code exists: isStaff is always asked twice, so timing says little.
     const [here, anywhere] = await Promise.all([isStaff(scope), isStaff(null)])
-    const staffHere = kind.scopeOf ? scope !== null && here : anywhere
+    const staffHere = scopeOf ? scope !== null && here : anywhere
     const r = await kind.resolve({ code, user: user!, staff: staffHere, req: args.req, payload })
     const to = r && typeof r.to === 'string' ? onSite(r.to) : null
     if (to) return { outcome: 'to', to }

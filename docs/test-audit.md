@@ -4,19 +4,20 @@ Kept by this repo's maintainers: after each feature or fix, and at least every 1
 
 ## 2026-11-28: 0.1.1, stricter checks (written 2026-11-26)
 
-69 tests now: 39 server, 30 component and page. Passed twice on 2026-11-28.
+70 tests now: 40 server, 30 component and page. Passed twice on 2026-11-28.
 
 | Promise | Test |
 | --- | --- |
 | A code with no site, or an undefined site, never makes anyone staff | `what the security read found > never tells resolve…` and `> treats an undefined site as no site` |
 | Loose site answers (`''`, blank, `0`, `-1`, `1.5`, `NaN`, `false`, a list, an object) never count as a site | `what the security read found > counts only a non-empty string or a whole number…` |
 | /g, /y and /gy patterns accept a good code on every scan | `what the security read found > accepts a good code…` |
-| A frozen pattern, plain or /g, still matches (it threw before, so every scan answered quietly) | `what the security read found > works with a frozen pattern…` |
+| A y pattern without `^` still refuses a prefixed code before the provider is asked | `what the security read found > keeps the y flag’s anchor…` |
+| A frozen pattern, plain or /g, still matches | `what the security read found > works with a frozen pattern…` |
 | A non-function `scopeOf` stops start-up; `false` and leaving it out are accepted | `what the security read found > refuses to start with a scopeOf…` |
 | A steady flood adds no rows past the limit | `what the security read found > doesn’t grow the attempts table…` |
 | An odd code in the URL answers without an error; unknown kinds are labeled unknown | `what the security read found > answers an odd code…` |
 
-Gaps skipped: a burst of truly simultaneous lookups (rows can exceed the limit for an instant, documented in the README, and the let-through count is bounded by the code's own check). Staff telling a throwing `scopeOf` apart from a missing code is a known limit, staff-only. Loose `users` and `onRefusal` options are not yet checked at start-up; noted for the next pass.
+Gaps skipped: a burst of truly simultaneous lookups (requests arriving together can pass the limit by a few, documented in the README). Staff telling a throwing `scopeOf` apart from a missing code is a known limit, staff-only. Loose `users` and `onRefusal` options are not yet checked at start-up; noted for the next pass.
 
 ## 2026-11-26: sweep after 0.1.0
 
@@ -25,7 +26,7 @@ Scope: every promise in the README and `docs/decisions.md`, mapped to the test t
 - **Promises**
   - Answers: the table of who gets what (signed out, signed in, staff of the code's site, staff of another site).
   - No probing: one answer for unknown, forbidden and malformed codes; a signed-out scan looks nothing up; a malformed code never reaches the provider.
-  - Rate limit: 30 a minute per signed-in person, the quiet answer over it for staff too, hashed keys only, no table growth under a flood, a burst never let through.
+  - Rate limit: 30 a minute per signed-in person, the quiet answer over it for staff too, hashed keys only, no table growth under a flood. Requests arriving together can let a few past.
   - Fails closed: a provider that fails, or a lookup that can't be checked, answers quietly.
   - Never sends anyone off the site.
   - Nothing is logged with the code next to a person; `onRefusal` gets the kind and the outcome only.

@@ -5,11 +5,12 @@
 **This is a security release. Upgrade to 0.1.1.** If a kind has `scopeOf`, return the site's id for the code, and `null` when there's no such code. The id must be a string with at least one non-space character, or a whole number of 1 or more. Any other answer now counts as no site, a site document such as `{ id }` or an ObjectId included, so read with `depth: 0` or return `site.id` as a string or number. Set `scopeOf` to a function or `false`, or leave it out. Anything else stops start-up.
 
 - The `scopeOf` type now includes `false`. TypeScript code that calls a kind's `scopeOf` itself must check that it's a function first.
-- Patterns with the g or y flag match the same on every scan, and a frozen pattern works.
-- The README says that many lookups at the same instant can store a few more attempt rows than the limit.
+- Patterns with the g or y flag match the same on every scan, and a frozen pattern works. A y pattern still has to match from the first character. A pattern must be a plain `RegExp`.
+- The README says that requests arriving together can let a few past `perMinute`.
+- Return the site's id itself from `scopeOf`, never `String()` of a document.
 - More server tests (`docs/test-audit.md`).
 
-Tested: 69 tests (39 server on in-memory MongoDB, 30 components and pages in jsdom). Not tested: a real camera, a real browser, a real site.
+Tested: 70 tests (40 server on in-memory MongoDB, 30 components and pages in jsdom). Not tested: a real camera, a real browser, a real site.
 
 Also in this release:
 

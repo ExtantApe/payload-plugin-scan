@@ -2,6 +2,16 @@
 
 Kept by this repo's maintainers: after each feature or fix, and at least every 14 days while it changes. Newest first.
 
+## 2026-12-13: 14-day check
+
+Nothing in `src/` or `test/` changed since the last entry. The changes were the new `docs/contracts/scan-kinds.md`, Dependabot and merge-bot configuration, `CLAUDE.md` and package metadata. Checked the contract against the tests:
+
+- **Registration through `config.custom.scanKinds`, checked at start-up:** `test/scan.test.ts` registers a provider's kind, and a duplicate registration refuses to start.
+- **Unusable names and definitions stop the site:** `test/guards.test.ts`, "stops the site at start-up over a kind with an unusable name or a missing part", for the site's own kinds and a registered one.
+- **Needs only Payload, with React optional:** as `package.json` says, and `src/` imports no other `@extantape` package.
+
+Gaps added: none.
+
 ## 2026-11-28: 0.1.1, stricter checks (written 2026-11-26)
 
 71 tests now: 41 server, 30 component and page. Passed four times on 2026-11-28.

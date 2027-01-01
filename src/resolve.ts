@@ -54,16 +54,44 @@ async function allowed(payload: Payload, key: string): Promise<boolean> {
 }
 type ID = string | number
 
+const BASE = 'https://scan.invalid'
+
+/** Two slashes or backslashes at the start, in any mix, once tabs and newlines are dropped as browsers drop them. */
+const twoSlashes = (path: string) => /^[/\\]{2}/.test(path.replace(/[\t\n\r]/g, ''))
+
+/** Undoes percent escapes of ASCII characters only (`%2F`, `%5C`, `%2E`, `%09`, `%25`...). A stray `%` never throws. */
+const decodeAscii = (path: string) => path.replace(/%([0-7][0-9a-f])/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))
+
+/**
+ * Whether a cleaned path still stays on this site if something later decodes it (a framework, a proxy, a second
+ * redirect). Each decoded form must not start with two slashes or backslashes, and must resolve to this origin with
+ * a path that doesn't either. A path that is still changing after several decodes is refused.
+ */
+function staysOnSite(pathname: string): boolean {
+  let form = pathname
+  for (let round = 0; round < 5; round++) {
+    if (twoSlashes(form)) return false
+    const u = new URL(form, BASE)
+    if (u.origin !== BASE || twoSlashes(u.pathname)) return false
+    const next = decodeAscii(form)
+    if (next === form) return true
+    form = next
+  }
+  return false
+}
+
 /**
  * A path on this site, or null. Resolved the way a browser would, against a stand-in origin: anything that lands on
- * another origin (`//x`, `/\\x`, tabs or newlines before a slash) is refused, and the path is given back clean.
+ * another origin (`//x`, `/\\x`, tabs or newlines before a slash) is refused, and the path is given back clean. The
+ * clean path is checked again, as is each percent-decoded form of it, so dot segments or escapes that collapse into
+ * a leading `//` or `/\\` are refused too. Ordinary paths, with escapes anywhere else, come back as before.
  */
 export function onSite(to: string): string | null {
   if (!to.startsWith('/')) return null
   try {
-    const base = 'https://scan.invalid'
-    const u = new URL(to, base)
-    return u.origin === base ? `${u.pathname}${u.search}${u.hash}` : null
+    const u = new URL(to, BASE)
+    if (u.origin !== BASE || !staysOnSite(u.pathname)) return null
+    return `${u.pathname}${u.search}${u.hash}`
   } catch {
     return null
   }

@@ -2,6 +2,15 @@
 
 Kept by this repo's maintainers: after each feature or fix, and at least every 14 days while it changes. Newest first.
 
+## 2027-01-01: off-site paths after cleaning (security review)
+
+Suite not run in this pass; the owner runs it.
+
+- **Promise:** never sends anyone off the site (README).
+- **Gap found:** `onSite` checked the origin, then returned the cleaned path without checking it again, and no test covered dot segments or percent escapes that turn into a leading `//` or `/\`.
+- **Added:** `test/scan.test.ts`, "refuses a clean path that starts with two slashes, directly or once decoded": 13 paths refused (dot segments; `%2F`, `%5C`, double-encoded and tab escapes) and 7 ordinary paths kept as they were, escapes elsewhere and a stray `%` included. "never sends anyone off the site" now also has a kind whose `resolve` returns a dot-segment path, answered `nothingHere`.
+- **Skipped:** a real browser following the redirect; the rule is checked on the string the site would send.
+
 ## 2026-12-13: 14-day check
 
 Nothing in `src/` or `test/` changed since the last entry. The changes were the new `docs/contracts/scan-kinds.md`, Dependabot and merge-bot configuration, `CLAUDE.md` and package metadata. Checked the contract against the tests:

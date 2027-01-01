@@ -108,10 +108,12 @@ describe('the answer table', () => {
 
   it('never sends anyone off the site', async () => {
     const evil: ScanKind = { ...kitKind, resolve: async () => ({ to: '//elsewhere.example' }) }
+    const dotted: ScanKind = { ...kitKind, resolve: async () => ({ to: '/k/..//elsewhere.example' }) }
     const fine: ScanKind = { ...kitKind, resolve: async () => ({ to: '/fine' }) }
-    const p = await getPayload({ key: 'evil', config: await buildConfig({ secret: 's', telemetry: false, typescript: { autoGenerate: false }, db: mongooseAdapter({ url: mongo.getUri('scan-evil'), ensureIndexes: true }), collections: [{ slug: 'users', auth: true, fields: [] }], plugins: [scanPlugin({ kinds: { k: evil, f: fine } })] }) } as never)
+    const p = await getPayload({ key: 'evil', config: await buildConfig({ secret: 's', telemetry: false, typescript: { autoGenerate: false }, db: mongooseAdapter({ url: mongo.getUri('scan-evil'), ensureIndexes: true }), collections: [{ slug: 'users', auth: true, fields: [] }], plugins: [scanPlugin({ kinds: { k: evil, d: dotted, f: fine } })] }) } as never)
     expect(await resolveScan(p, { kind: 'f', code: '100000000001', req: { user: person() as never, payload: p } })).toEqual({ outcome: 'to', to: '/fine' }) // the control
     expect(await resolveScan(p, { kind: 'k', code: '100000000001', req: { user: person() as never, payload: p } })).toEqual({ outcome: 'nothingHere' })
+    expect(await resolveScan(p, { kind: 'd', code: '100000000001', req: { user: person() as never, payload: p } })).toEqual({ outcome: 'nothingHere' })
     await p.destroy()
   })
 })
@@ -142,6 +144,38 @@ describe('what the security read found', () => {
     for (const bad of ['//evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', 'https://evil.example', 'evil', '/\\\\evil.example']) expect(onSite(bad), bad).toBeNull()
     expect(onSite('/kits/1?x=1#y')).toBe('/kits/1?x=1#y')
     expect(onSite('/a/../b')).toBe('/b')
+  })
+
+  it('refuses a clean path that starts with two slashes, directly or once decoded (security review 2027-01-01)', () => {
+    const bad = [
+      // Dot segments that collapse into a leading // or /\.
+      '/.//evil.example',
+      '/..//evil.example',
+      '/a/..//evil.example',
+      '/%2e//evil.example',
+      '/%2e%2e//evil.example',
+      '/x/../\\evil.example',
+      // Escapes that become // or /\ when something later decodes the path, once or twice, with or without a tab.
+      '/k/..%2F%2Fevil.example',
+      '/%2F/evil.example',
+      '/%2f%2fevil.example',
+      '/%5Cevil.example',
+      '/%5c%5cevil.example',
+      '/%252F%252Fevil.example',
+      '/%09/evil.example',
+    ]
+    for (const path of bad) expect(onSite(path), path).toBeNull()
+    // Ordinary paths, escapes elsewhere in them and stray percent signs included, come back as before.
+    const kept: [string, string][] = [
+      ['/', '/'],
+      ['/a//b', '/a//b'],
+      ['/files/a%2Fb', '/files/a%2Fb'],
+      ['/100%/x', '/100%/x'],
+      ['/caf%C3%A9', '/caf%C3%A9'],
+      ['/search?q=%2F%2Fx', '/search?q=%2F%2Fx'],
+      ['/my-tests/activate?kit=100000000001', '/my-tests/activate?kit=100000000001'],
+    ]
+    for (const [path, clean] of kept) expect(onSite(path), path).toBe(clean)
   })
 
   it('never tells resolve a person is staff for a code that has no site', async () => {

@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.1.2 (unreleased)
+## 0.1.2 (2027-01-01)
 
 **Security release: yes. Host action: update to 0.1.2. No settings or code change is needed.**
 
 - **Answers stay on the site in more cases.** The path a kind's `resolve` returns is now checked again after it's cleaned, and in each percent-decoded form, and refused when it would start with `//` or `/\`. Ordinary paths, including ones with escapes elsewhere in them, come back exactly as before.
-- Tested: nothing yet.
+- Tested: all 72 tests pass on Payload 3.92 with in-memory MongoDB and jsdom, and the new path tests fail without the fix. Not tested: a real browser.
 
 ## 0.1.1
 
